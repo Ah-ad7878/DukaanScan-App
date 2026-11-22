@@ -1,15 +1,27 @@
 import 'package:dukan_scan/providers/product_page_provider.dart';
 import 'package:dukan_scan/responsive/screen_responsive.dart';
+import 'package:dukan_scan/screens/bar_code_scanner_screen.dart';
+import 'package:dukan_scan/screens/barcode_scanner_screen.dart';
+import 'package:dukan_scan/widgets/show_product_sheet_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 class AddProductBottomSheet extends StatefulWidget {
   final String? initialBarcode;
+  final String? initialName;
 
-  const AddProductBottomSheet({super.key, this.initialBarcode});
+  const AddProductBottomSheet({
+    super.key,
+    this.initialBarcode,
+    this.initialName,
+  });
 
-  static void show(BuildContext context, {String? initialBarcode}) {
+  static void show(
+    BuildContext context, {
+    String? initialBarcode,
+    String? initialName,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -17,7 +29,10 @@ class AddProductBottomSheet extends StatefulWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (_) => AddProductBottomSheet(initialBarcode: initialBarcode),
+      builder: (_) => AddProductBottomSheet(
+        initialBarcode: initialBarcode,
+        initialName: initialName,
+      ),
     );
   }
 
@@ -26,7 +41,7 @@ class AddProductBottomSheet extends StatefulWidget {
 }
 
 class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
-  final _nameController = TextEditingController();
+  late final TextEditingController _nameController;
   late final TextEditingController _barcodeController;
   final _priceController = TextEditingController();
   final _stockController = TextEditingController();
@@ -35,6 +50,7 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
   @override
   void initState() {
     super.initState();
+    _nameController = TextEditingController(text: widget.initialName ?? '');
     _barcodeController = TextEditingController(
       text: widget.initialBarcode ?? '',
     );
@@ -67,6 +83,22 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
     if (success && mounted) {
       Navigator.pop(context);
     }
+  }
+
+  Future<void> _scanBarcodeForField() async {
+    final result = await Navigator.push<BarcodeScanResult>(
+      context,
+      MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+    );
+
+    if (result == null || !mounted) return;
+
+    setState(() {
+      _barcodeController.text = result.barcode;
+      if (_nameController.text.trim().isEmpty && result.apiProduct != null) {
+        _nameController.text = result.apiProduct!.fullName;
+      }
+    });
   }
 
   @override
@@ -114,12 +146,12 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
                   ),
                 ),
                 SizedBox(height: 16.h),
-                _buildField(
+                buildField(
                   controller: _nameController,
                   hint: 'Product ka naam (e.g. Surf Excel 1kg)',
                 ),
                 SizedBox(height: 12.h),
-                _buildField(
+                buildField(
                   controller: _barcodeController,
                   hint: 'Barcode number (e.g. 8964000123456)',
                   keyboardType: TextInputType.number,
@@ -128,14 +160,14 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
                       Icons.qr_code_scanner_rounded,
                       color: Color(0xFF0C7A43),
                     ),
-                    onPressed: () {},
+                    onPressed: _scanBarcodeForField,
                   ),
                 ),
                 SizedBox(height: 12.h),
                 Row(
                   children: [
                     Expanded(
-                      child: _buildField(
+                      child: buildField(
                         controller: _priceController,
                         hint: 'Price (Rs)',
                         keyboardType: TextInputType.number,
@@ -143,7 +175,7 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
                     ),
                     SizedBox(width: 12.w),
                     Expanded(
-                      child: _buildField(
+                      child: buildField(
                         controller: _stockController,
                         hint: 'Stock (Qty)',
                         keyboardType: TextInputType.number,
@@ -210,38 +242,6 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildField({
-    required TextEditingController controller,
-    required String hint,
-    TextInputType keyboardType = TextInputType.text,
-    Widget? suffixIcon,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: const Color(0xFF94A3B8), fontSize: 14.sp),
-        filled: true,
-        fillColor: Colors.white,
-        suffixIcon: suffixIcon,
-        contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Color(0xFF0C7A43), width: 1.5),
         ),
       ),
     );

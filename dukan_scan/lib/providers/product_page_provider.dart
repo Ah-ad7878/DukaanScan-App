@@ -149,6 +149,18 @@ class ProductProvider extends ChangeNotifier {
         .delete();
   }
 
+  Map<String, dynamic>? findByBarcode(String barcode) {
+    final cleanCode = barcode.trim();
+    if (cleanCode.isEmpty) return null;
+
+    for (final product in _allProducts) {
+      if ((product['barcode'] ?? '').toString().trim() == cleanCode) {
+        return Map<String, dynamic>.from(product);
+      }
+    }
+    return null;
+  }
+
   @override
   void dispose() {
     _productsSub?.cancel();

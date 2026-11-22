@@ -1,3 +1,4 @@
+import 'package:dukan_scan/Classes/open_scaaner_class.dart';
 import 'package:dukan_scan/providers/product_page_provider.dart';
 
 import 'package:dukan_scan/responsive/screen_responsive.dart';
@@ -85,7 +86,11 @@ class _ProductScreenState extends State<ProductScreen> {
                             ],
                           ),
                           InkWell(
-                            onTap: () {},
+                            onTap: () => OpenScannerClass.openScanner(
+                              context: context,
+                              provider: provider,
+                              searchController: _searchController,
+                            ),
                             borderRadius: BorderRadius.circular(20.r),
                             child: Container(
                               padding: EdgeInsets.symmetric(
