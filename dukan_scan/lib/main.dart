@@ -3,6 +3,7 @@ import 'package:dukan_scan/navigator/navigator_class.dart';
 import 'package:dukan_scan/providers/home_screen_provider.dart';
 import 'package:dukan_scan/providers/login_page_provider.dart';
 import 'package:dukan_scan/providers/product_page_provider.dart';
+import 'package:dukan_scan/providers/scanner_provider.dart';
 import 'package:dukan_scan/providers/signup_screen_provider.dart';
 import 'package:dukan_scan/providers/splash_screen_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,6 +25,7 @@ void main() async {
         ChangeNotifierProvider(create: (context) => LoginPageProvider()),
         ChangeNotifierProvider(create: (context) => HomeScreenProvider()),
         ChangeNotifierProvider(create: (context) => ProductProvider()),
+        ChangeNotifierProvider(create: (context) => ScannerProvider()),
       ],
       child: const NameBar(),
     ),
