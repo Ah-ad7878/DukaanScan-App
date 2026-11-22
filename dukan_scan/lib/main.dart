@@ -14,6 +14,8 @@ import 'package:provider/provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await ScreenUtil.ensureScreenSize();
+
   runApp(
     MultiProvider(
       providers: [
@@ -37,6 +39,7 @@ class NameBar extends StatelessWidget {
       designSize: const Size(393, 852),
       splitScreenMode: true,
       minTextAdapt: true,
+      useInheritedMediaQuery: true,
       builder: (context, child) {
         return MaterialApp(
           title: 'DukanScan',
