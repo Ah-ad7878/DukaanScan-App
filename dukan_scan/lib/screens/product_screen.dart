@@ -1,6 +1,10 @@
 import 'package:dukan_scan/providers/product_page_provider.dart';
+
 import 'package:dukan_scan/responsive/screen_responsive.dart';
+
+import 'package:dukan_scan/widgets/card_delete_code.dart';
 import 'package:dukan_scan/widgets/product_page_filter_widget.dart';
+
 import 'package:dukan_scan/widgets/show_add_product_sheet%20_for_product_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -34,7 +38,7 @@ class _ProductScreenState extends State<ProductScreen> {
           children: [
             Container(
               width: double.infinity,
-              padding: EdgeInsets.fromLTRB(20.w, 26.h, 20.w, 22.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 22.h),
               decoration: BoxDecoration(
                 color: const Color(0xFF0C7A43),
                 borderRadius: BorderRadius.only(
@@ -201,114 +205,8 @@ class _ProductScreenState extends State<ProductScreen> {
                           padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 90.h),
                           itemCount: products.length,
                           separatorBuilder: (_, _) => SizedBox(height: 12.h),
-                          itemBuilder: (context, index) {
-                            final item = products[index];
-                            final int stock = item['stock'] ?? 0;
-                            final bool isLowStock = stock <= 5;
-                            final double price = item['price'] ?? 0;
-
-                            return Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 16.w,
-                                vertical: 14.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16.r),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFF1E293B)
-                                        .withValues(alpha: 0.05),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item['name'],
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: ScreenResponsive.getValue(
-                                              context,
-                                              mobile: 16.sp,
-                                              tablet: 18.sp,
-                                            ),
-                                            fontWeight: FontWeight.w700,
-                                            color: const Color(0xFF1E293B),
-                                          ),
-                                        ),
-                                        SizedBox(height: 4.h),
-                                        Text(
-                                          'Barcode: ${item['barcode'].toString().isEmpty ? 'N/A' : item['barcode']}',
-                                          style: TextStyle(
-                                            fontSize: ScreenResponsive.getValue(
-                                              context,
-                                              mobile: 12.sp,
-                                              tablet: 14.sp,
-                                            ),
-                                            color: const Color(0xFF94A3B8),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: 10.w),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        'Rs ${price.toStringAsFixed(0)}',
-                                        style: TextStyle(
-                                          fontSize: ScreenResponsive.getValue(
-                                            context,
-                                            mobile: 16.sp,
-                                            tablet: 18.sp,
-                                          ),
-                                          fontWeight: FontWeight.w800,
-                                          color: const Color(0xFF1E293B),
-                                        ),
-                                      ),
-                                      SizedBox(height: 6.h),
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 10.w,
-                                          vertical: 4.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isLowStock
-                                              ? const Color(0xFFFEE2E2)
-                                              : const Color(0xFFDCFCE7),
-                                          borderRadius: BorderRadius.circular(
-                                            12.r,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'Stock: $stock',
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w700,
-                                            color: isLowStock
-                                                ? const Color(0xFFB91C1C)
-                                                : const Color(0xFF0C7A43),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                          itemBuilder: (context, index) =>
+                              ProductItemCard(item: products[index]),
                         ),
                 ),
               ),
