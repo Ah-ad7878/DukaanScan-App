@@ -1,7 +1,7 @@
+// ignore: file_names
 import 'package:dukan_scan/providers/product_page_provider.dart';
 import 'package:dukan_scan/responsive/screen_responsive.dart';
 import 'package:dukan_scan/screens/bar_code_scanner_screen.dart';
-import 'package:dukan_scan/screens/barcode_scanner_screen.dart';
 import 'package:dukan_scan/widgets/show_product_sheet_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
