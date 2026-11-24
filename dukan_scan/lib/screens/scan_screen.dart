@@ -1,6 +1,7 @@
 import 'package:dukan_scan/Classes/billing_helper_class.dart';
 import 'package:dukan_scan/providers/bill_scan_provider.dart';
 import 'package:dukan_scan/responsive/screen_responsive.dart';
+import 'package:dukan_scan/screens/hisaab_screen.dart';
 import 'package:dukan_scan/widgets/qty.widget.dart';
 import 'package:dukan_scan/widgets/scan_page_camera_section.dart';
 import 'package:material_ui/material_ui.dart';
@@ -299,7 +300,14 @@ class _BillingScreenState extends State<BillingScreen> {
                           child: SizedBox(
                             height: 50.h,
                             child: ElevatedButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const HisaabScreen(),
+                                  ),
+                                );
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFE5A922),
                                 foregroundColor: const Color(0xFF1E293B),
