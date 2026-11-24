@@ -85,7 +85,7 @@ class HomeScreen extends StatelessWidget {
           ),
           const BillingScreen(),
           const ProductScreen(),
-          const HisaabScreen(),
+          const BillPreviewScreen(),
         ],
       ),
 
