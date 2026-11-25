@@ -1,5 +1,6 @@
 import 'package:dukan_scan/firebase_options.dart';
 import 'package:dukan_scan/navigator/navigator_class.dart';
+import 'package:dukan_scan/providers/ai_report_provider.dart';
 import 'package:dukan_scan/providers/bill_perview_page_provider.dart';
 import 'package:dukan_scan/providers/bill_scan_provider.dart';
 import 'package:dukan_scan/providers/home_screen_provider.dart';
@@ -30,6 +31,11 @@ void main() async {
         ChangeNotifierProvider(create: (context) => ScannerProvider()),
         ChangeNotifierProvider(create: (context) => BillingProvider()),
         ChangeNotifierProvider(create: (context) => BillPreviewProvider()),
+        ChangeNotifierProvider(
+          create: (context) => AiReportProvider(
+            apiKey: 'AQ.Ab8RN6LBYryZn7XDuCMiwVWALmgiZhrm9XPSFeQ7s0Iepy0LFw',
+          ),
+        ),
       ],
       child: const NameBar(),
     ),
