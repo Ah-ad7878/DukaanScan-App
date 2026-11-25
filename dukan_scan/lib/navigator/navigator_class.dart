@@ -1,3 +1,4 @@
+import 'package:dukan_scan/screens/ai_chat_page.dart';
 import 'package:dukan_scan/screens/home_screen.dart';
 import 'package:dukan_scan/screens/login_screen.dart';
 import 'package:dukan_scan/screens/sign_up_screen.dart';
@@ -9,6 +10,7 @@ class NavigatorClass {
   static const String signUpScreenRouteName = '/signup';
   static const String loginScreenRouteName = '/login';
   static const String homeScreenRouteName = '/home';
+  static const String aiChatBotPageRouteName = '/aiPage';
 
   static Route<dynamic> onGenerate(RouteSettings setting) {
     if (setting.name == splahScreenRouteName) {
@@ -19,6 +21,8 @@ class NavigatorClass {
       return MaterialPageRoute(builder: (context) => const SignUpScreen());
     } else if (setting.name == loginScreenRouteName) {
       return MaterialPageRoute(builder: (context) => const LoginScreen());
+    } else if (setting.name == aiChatBotPageRouteName) {
+      return MaterialPageRoute(builder: (context) => const AiChatPage());
     } else {
       return MaterialPageRoute(
         builder: (context) =>

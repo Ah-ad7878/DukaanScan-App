@@ -1,7 +1,8 @@
+import 'package:dukan_scan/navigator/navigator_class.dart';
 import 'package:dukan_scan/providers/home_screen_provider.dart';
 import 'package:dukan_scan/responsive/screen_responsive.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class HomePageGreenColorContainer extends StatelessWidget {
   final HomeScreenProvider provider;
@@ -14,7 +15,6 @@ class HomePageGreenColorContainer extends StatelessWidget {
       padding: EdgeInsets.all(
         ScreenResponsive.getValue(context, mobile: 20.w, tablet: 28.w),
       ),
-
       decoration: BoxDecoration(
         color: const Color(0xFF0C7A43),
         borderRadius: BorderRadius.circular(22.r),
@@ -27,23 +27,79 @@ class HomePageGreenColorContainer extends StatelessWidget {
           ),
         ],
       ),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Aaj kii Sale',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.85),
-              fontWeight: .w500,
-              fontSize: ScreenResponsive.getValue(
-                context,
-                mobile: 13.sp,
-                tablet: 17.sp,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Aaj kii Sale',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontWeight: FontWeight.w500,
+                  fontSize: ScreenResponsive.getValue(
+                    context,
+                    mobile: 13.sp,
+                    tablet: 17.sp,
+                  ),
+                ),
               ),
-            ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    NavigatorClass.aiChatBotPageRouteName,
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ScreenResponsive.getValue(
+                      context,
+                      mobile: 12.w,
+                      tablet: 16.w,
+                    ),
+                    vertical: ScreenResponsive.getValue(
+                      context,
+                      mobile: 6.h,
+                      tablet: 8.h,
+                    ),
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE5A922),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        size: ScreenResponsive.getValue(
+                          context,
+                          mobile: 14.sp,
+                          tablet: 18.sp,
+                        ),
+                        color: const Color(0xFF1E293B),
+                      ),
+                      SizedBox(width: 5.w),
+                      Text(
+                        'AI Munshi',
+                        style: TextStyle(
+                          color: const Color(0xFF1E293B),
+                          fontSize: ScreenResponsive.getValue(
+                            context,
+                            mobile: 12.sp,
+                            tablet: 15.sp,
+                          ),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-
           SizedBox(height: 6.h),
           Text(
             'Rs ${provider.salseAmount.toStringAsFixed(0)}',
@@ -57,7 +113,6 @@ class HomePageGreenColorContainer extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-
           SizedBox(height: 8.h),
           Text(
             '${provider.todayBills} bill · ${provider.salseAmount}',
