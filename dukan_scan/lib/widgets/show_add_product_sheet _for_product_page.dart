@@ -116,7 +116,7 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
       child: Center(
         heightFactor: 1.0,
         child: SizedBox(
-          width: isTablet ? 480.w : double.infinity,
+          width: isTablet ? 480 : double.infinity,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -185,27 +185,85 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
                 ),
                 SizedBox(height: 14.h),
                 Row(
-                  children: ['Kiryana', 'General'].map((cat) {
-                    final isSelected = _selectedCategory == cat;
-                    return Padding(
-                      padding: EdgeInsets.only(right: 10.w),
+                  children: [
+                    Expanded(
                       child: ChoiceChip(
-                        label: Text(cat),
-                        selected: isSelected,
+                        label: const Center(child: Text('Kiryana')),
+                        selected: _selectedCategory == 'Kiryana',
                         selectedColor: const Color(0xFF0C7A43),
                         backgroundColor: Colors.white,
+                        checkmarkColor: Colors.white,
+                        padding: EdgeInsets.symmetric(
+                          vertical: ScreenResponsive.getValue(
+                            context,
+                            mobile: 8.h,
+                            tablet: 10.h,
+                          ),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          side: BorderSide(
+                            color: _selectedCategory == 'Kiryana'
+                                ? const Color(0xFF0C7A43)
+                                : const Color(0xFFCBD5E1),
+                          ),
+                        ),
                         labelStyle: TextStyle(
-                          color: isSelected
+                          color: _selectedCategory == 'Kiryana'
                               ? Colors.white
                               : const Color(0xFF1E293B),
+                          fontSize: ScreenResponsive.getValue(
+                            context,
+                            mobile: 14.sp,
+                            tablet: 15.sp,
+                          ),
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) {
-                          setState(() => _selectedCategory = cat);
+                          setState(() => _selectedCategory = 'Kiryana');
                         },
                       ),
-                    );
-                  }).toList(),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: ChoiceChip(
+                        label: const Center(child: Text('General')),
+                        selected: _selectedCategory == 'General',
+                        selectedColor: const Color(0xFF0C7A43),
+                        backgroundColor: Colors.white,
+                        checkmarkColor: Colors.white,
+                        padding: EdgeInsets.symmetric(
+                          vertical: ScreenResponsive.getValue(
+                            context,
+                            mobile: 8.h,
+                            tablet: 10.h,
+                          ),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          side: BorderSide(
+                            color: _selectedCategory == 'General'
+                                ? const Color(0xFF0C7A43)
+                                : const Color(0xFFCBD5E1),
+                          ),
+                        ),
+                        labelStyle: TextStyle(
+                          color: _selectedCategory == 'General'
+                              ? Colors.white
+                              : const Color(0xFF1E293B),
+                          fontSize: ScreenResponsive.getValue(
+                            context,
+                            mobile: 14.sp,
+                            tablet: 15.sp,
+                          ),
+                          fontWeight: FontWeight.w600,
+                        ),
+                        onSelected: (_) {
+                          setState(() => _selectedCategory = 'General');
+                        },
+                      ),
+                    ),
+                  ],
                 ),
                 SizedBox(height: 20.h),
                 SizedBox(

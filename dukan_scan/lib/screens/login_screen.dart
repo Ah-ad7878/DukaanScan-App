@@ -150,6 +150,11 @@ class LoginScreen extends StatelessWidget {
                               ? Icons.visibility_off
                               : Icons.visibility,
                           color: const Color(0xFF64748B),
+                          size: ScreenResponsive.getValue(
+                            context,
+                            mobile: 18.sp,
+                            tablet: 24.sp,
+                          ),
                         ),
                       ),
                     ),

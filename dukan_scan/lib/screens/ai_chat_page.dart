@@ -176,6 +176,13 @@ class _AiChatPageState extends State<AiChatPage> {
                       children: [
                         Expanded(
                           child: TextField(
+                            style: TextStyle(
+                              fontSize: ScreenResponsive.getValue(
+                                context,
+                                mobile: 15.sp,
+                                tablet: 22.sp,
+                              ),
+                            ),
                             controller: _questionController,
                             textInputAction: TextInputAction.send,
                             onSubmitted: (_) => _askQuestion(provider),

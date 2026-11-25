@@ -8,6 +8,7 @@ Widget buildField({
   Widget? suffixIcon,
 }) {
   return TextField(
+    style: TextStyle(fontSize: 16.sp),
     controller: controller,
     keyboardType: keyboardType,
     decoration: InputDecoration(
