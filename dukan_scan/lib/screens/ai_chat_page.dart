@@ -25,6 +25,8 @@ class _AiChatPageState extends State<AiChatPage> {
   final List<String> _quickPrompts = const [
     'Sab se zyada kya bika?',
     'Kaunsa maal khatam ho raha hai?',
+    'Aaj ki order list bana dein',
+    'Sab se kam kya bika?',
     'Sale barhane ka mashwara dein',
   ];
 

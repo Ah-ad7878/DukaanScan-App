@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 
 class AiReportProvider extends ChangeNotifier {
-  final AiMunshiServices _aiService;
+  final AiMunshiService _aiService;
 
   String _reportText = '';
   bool _isLoading = false;
@@ -15,7 +15,7 @@ class AiReportProvider extends ChangeNotifier {
   int get selectedDays => _selectedDays;
 
   AiReportProvider({required String apiKey})
-    : _aiService = AiMunshiServices(apiKey: apiKey);
+    : _aiService = AiMunshiService(apiKey: apiKey);
 
   Future<void> fetchReport({int days = 7, String? question}) async {
     final user = FirebaseAuth.instance.currentUser;
