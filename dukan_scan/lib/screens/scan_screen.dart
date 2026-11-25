@@ -300,11 +300,13 @@ class _BillingScreenState extends State<BillingScreen> {
                           child: SizedBox(
                             height: 50.h,
                             child: ElevatedButton(
-                              onPressed: () {
-                                context
-                                    .read<HomeScreenProvider>()
-                                    .changeNavIndex(3);
-                              },
+                              onPressed: billingProvider.isBillSaved
+                                  ? () {
+                                      context
+                                          .read<HomeScreenProvider>()
+                                          .changeNavIndex(3);
+                                    }
+                                  : null,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFE5A922),
                                 foregroundColor: const Color(0xFF1E293B),

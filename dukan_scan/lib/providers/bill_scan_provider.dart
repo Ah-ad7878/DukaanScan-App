@@ -7,12 +7,14 @@ import 'package:material_ui/material_ui.dart';
 class BillingProvider extends ChangeNotifier {
   final List<BillItemModel> _cartItems = [];
   bool _isSaving = false;
+  bool _isBillSaved = false;
   String? _lastScannedCode;
   DateTime? _lastScanTime;
 
   List<BillItemModel> get cartItems => _cartItems;
   bool get isSaving => _isSaving;
   int get uniqueItemCount => _cartItems.length;
+  bool get isBillSaved => _isBillSaved;
 
   double get totalAmount {
     return _cartItems.fold(0.0, (sum, item) => sum + item.subtotal);
@@ -49,6 +51,7 @@ class BillingProvider extends ChangeNotifier {
         return 'out_of_stock';
       }
       _cartItems[existingIndex].quantity++;
+      _isBillSaved = false;
       notifyListeners();
       return 'added';
     } else {
@@ -65,6 +68,7 @@ class BillingProvider extends ChangeNotifier {
           quantity: 1,
         ),
       );
+      _isBillSaved = false;
       notifyListeners();
       return 'added';
     }
@@ -74,6 +78,7 @@ class BillingProvider extends ChangeNotifier {
     if (index < 0 || index >= _cartItems.length) return;
     if (_cartItems[index].quantity < _cartItems[index].availableStock) {
       _cartItems[index].quantity++;
+      _isBillSaved = false;
       notifyListeners();
     }
   }
@@ -85,6 +90,7 @@ class BillingProvider extends ChangeNotifier {
     } else {
       _cartItems.removeAt(index);
     }
+    _isBillSaved = false;
     notifyListeners();
   }
 
@@ -128,6 +134,7 @@ class BillingProvider extends ChangeNotifier {
       _cartItems.clear();
       _lastScannedCode = null;
       _isSaving = false;
+      _isBillSaved = true;
       notifyListeners();
       return billRef.id;
     } catch (e) {
