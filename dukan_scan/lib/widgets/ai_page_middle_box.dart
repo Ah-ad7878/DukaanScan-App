@@ -1,5 +1,6 @@
 import 'package:dukan_scan/providers/ai_report_provider.dart';
 import 'package:dukan_scan/responsive/screen_responsive.dart';
+import 'package:dukan_scan/widgets/ai_data_show_formet.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +13,8 @@ class AiPageMiddleBox extends StatelessWidget {
     final isTablet = ScreenResponsive.isTablet(context);
 
     return Expanded(
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: SizedBox(
           width: isTablet ? 520.w : double.infinity,
           child: Padding(
@@ -76,17 +78,17 @@ class AiPageMiddleBox extends StatelessWidget {
                             padding: EdgeInsets.symmetric(vertical: 12.h),
                             child: const Divider(color: Color(0xFFE2E8F0)),
                           ),
-                          SelectableText(
-                            provider.reportText.isEmpty
-                                ? 'Upar se 7, 15, ya 30 din select karke apni report dekhein.'
-                                : provider.reportText,
-                            style: TextStyle(
-                              fontSize: 14.5.sp,
-                              height: 1.55,
-                              color: const Color(0xFF1E293B),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
+                          provider.reportText.isEmpty
+                              ? Text(
+                                  'Upar se 7, 15, ya 30 din select karke apni report dekhein.',
+                                  style: TextStyle(
+                                    fontSize: 14.5.sp,
+                                    height: 1.55,
+                                    color: const Color(0xFF64748B),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                )
+                              : buildFormattedReport(provider.reportText),
                         ],
                       ),
                     ),

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dukan_scan/chat_bot_folder/ai_munshi_services.dart';
+import 'package:dukan_scan/chat_bot_folder/chache_report.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 
@@ -10,6 +11,12 @@ class AiReportProvider extends ChangeNotifier {
   bool _isLoading = false;
   int _selectedDays = 7;
 
+  // Report ko 30 minute tak cache mein rakhna
+  final Map<int, ChacheReport> _reportCache = {};
+  static const Duration _chacheValidation = Duration(minutes: 30);
+  DateTime? lastApiCallTime;
+  static const Duration _coolDownDuration = Duration(seconds: 10);
+
   String get reportText => _reportText;
   bool get isLoading => _isLoading;
   int get selectedDays => _selectedDays;
@@ -17,11 +24,42 @@ class AiReportProvider extends ChangeNotifier {
   AiReportProvider({required String apiKey})
     : _aiService = AiMunshiService(apiKey: apiKey);
 
-  Future<void> fetchReport({int days = 7, String? question}) async {
+  Future<void> fetchReport({
+    int days = 7,
+    String? question,
+    bool forceRefresh = false,
+  }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
     _selectedDays = days;
+    final bool isCustomQuestion =
+        question != null && question.trim().isNotEmpty;
+
+    if (!isCustomQuestion && !forceRefresh && _reportCache.containsKey(days)) {
+      final cached = _reportCache[days]!;
+      final isFresh =
+          DateTime.now().difference(cached.fetchedAt) < _chacheValidation;
+
+      if (isFresh) {
+        _reportText = cached.text;
+        notifyListeners();
+        return;
+      }
+    }
+
+    //10 second ka cool down kaa bad data show
+    if (lastApiCallTime != null) {
+      final elapsed = DateTime.now().difference(lastApiCallTime!);
+      if (elapsed < _coolDownDuration) {
+        final remaining = (_coolDownDuration - elapsed).inSeconds + 1;
+        _reportText =
+            'Thora intezar karein ($remaining seconds) phir dobara koshish karein.';
+        notifyListeners();
+        return;
+      }
+    }
+
     _isLoading = true;
     notifyListeners();
 
@@ -34,11 +72,16 @@ class AiReportProvider extends ChangeNotifier {
         DateTime.now().subtract(Duration(days: days)),
       );
 
-      final billSnap = await shopRef
-          .collection('bills')
-          .where('createdAt', isGreaterThanOrEqualTo: since)
-          .get();
-      final productsSnap = await shopRef.collection('products').get();
+      final results = await Future.wait([
+        shopRef
+            .collection('bills')
+            .where('createdAt', isGreaterThanOrEqualTo: since)
+            .get(),
+        shopRef.collection('products').get(),
+      ]);
+
+      final billSnap = results[0];
+      final productsSnap = results[1];
 
       double totalSales = 0;
       final Map<String, int> itemSalesCount = {};
@@ -59,19 +102,42 @@ class AiReportProvider extends ChangeNotifier {
           .map((d) => '${d.data()['name']} (baqi: ${d.data()['stock']})')
           .toList();
 
-      final summary = {
-        'periodDays': days,
-        'totalBills': billSnap.docs.length,
-        'totalSalesRs': totalSales.round(),
-        'itemsSoldQty': itemSalesCount,
-        'lowStockAlerts': lowStock,
+      final sortedItems = itemSalesCount.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      final topSelling = {
+        for (final entry in sortedItems.take(5)) entry.key: entry.value,
       };
 
-      _reportText = await _aiService.generateReport(
+      final int totalBills = billSnap.docs.length;
+      final int avgBill = totalBills > 0
+          ? (totalSales / totalBills).round()
+          : 0;
+
+      final summary = {
+        'muddat': 'Pichhle $days din',
+        'totalBills': totalBills,
+        'kulSaleRs': totalSales.round(),
+        'averageBillRs': avgBill,
+        'sabSeZyadaBikneWaleTop5Items': topSelling,
+        'khatamHoneWalaStock': lowStock,
+      };
+
+      lastApiCallTime = DateTime.now();
+
+      final resultText = await _aiService.generateReport(
         periodLabel: 'Pichhle $days din',
         shopSummary: summary,
         customQuestion: question,
       );
+
+      _reportText = resultText;
+
+      if (!isCustomQuestion && !resultText.startsWith('AI Error')) {
+        _reportCache[days] = ChacheReport(
+          text: resultText,
+          fetchedAt: DateTime.now(),
+        );
+      }
     } catch (e) {
       _reportText = 'Report load karne mein masla aaya: $e';
     } finally {
