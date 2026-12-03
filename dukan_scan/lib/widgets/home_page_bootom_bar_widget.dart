@@ -1,7 +1,6 @@
 import 'package:dukan_scan/Classes/dukan_nav_item.dart';
 import 'package:dukan_scan/Classes/nav_bar_layout_metrics.dart';
 import 'package:dukan_scan/providers/home_screen_provider.dart';
-import 'package:dukan_scan/responsive/screen_responsive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -24,23 +23,23 @@ class _DukaanFloatingNavBarState extends State<DukaanFloatingNavBar>
   static const Color _darkGreen = Color(0xFF085830);
   static const Color _inactiveColor = Color(0xFF64748B);
 
-  static final List<DukanNavItem> _items = [
-    DukanNavItem(
+  static final List<DukaanNavItem> _items = [
+    DukaanNavItem(
       label: 'Home',
       outlinedIcon: Icons.home_outlined,
       filledIcon: Icons.home_rounded,
     ),
-    DukanNavItem(
+    DukaanNavItem(
       label: 'scan',
       outlinedIcon: Icons.qr_code_scanner_outlined,
       filledIcon: Icons.qr_code_scanner_rounded,
     ),
-    DukanNavItem(
+    DukaanNavItem(
       label: 'products',
       outlinedIcon: Icons.shopping_bag_outlined,
       filledIcon: Icons.shopping_bag_rounded,
     ),
-    DukanNavItem(
+    DukaanNavItem(
       label: 'Hisaab',
       outlinedIcon: Icons.history_edu_outlined,
       filledIcon: Icons.history_edu_rounded,
@@ -83,24 +82,26 @@ class _DukaanFloatingNavBarState extends State<DukaanFloatingNavBar>
       itemCount: _items.length,
     );
 
-    final double topOffset = metrics.isTablet ? 9 : 8.h;
+    final double bottomMargin = metrics.isTablet ? 14.0 : 10.h;
+    final double verticalPad = metrics.isTablet ? 10.0 : 6.h;
 
     return SafeArea(
       top: false,
       child: SizedBox(
-        height: metrics.barHeight + (metrics.isTablet ? 18.0 : 16.h),
+        height: metrics.barHeight + bottomMargin + 6,
         child: Align(
           alignment: Alignment.bottomCenter,
           child: Container(
             width: metrics.barWidth,
             height: metrics.barHeight,
-            margin: EdgeInsets.only(bottom: 12.h, top: 4.h),
+            margin: EdgeInsets.only(bottom: bottomMargin),
             padding: EdgeInsets.symmetric(
               horizontal: metrics.horizontalPadding,
+              vertical: verticalPad,
             ),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(42.r),
+              borderRadius: BorderRadius.circular(metrics.borderRadius),
               border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
               boxShadow: [
                 BoxShadow(
@@ -128,9 +129,10 @@ class _DukaanFloatingNavBarState extends State<DukaanFloatingNavBar>
                 );
 
                 return Stack(
+                  alignment: Alignment.center,
                   children: [
                     Positioned(
-                      top: topOffset,
+                      top: 0,
                       left: pill.left,
                       child: Container(
                         width: pill.width,
@@ -141,7 +143,9 @@ class _DukaanFloatingNavBarState extends State<DukaanFloatingNavBar>
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
-                          borderRadius: BorderRadius.circular(24.r),
+                          borderRadius: BorderRadius.circular(
+                            metrics.isTablet ? 24.0 : 24.r,
+                          ),
                           boxShadow: [
                             BoxShadow(
                               color: _primaryGreen.withValues(alpha: 0.35),
@@ -152,76 +156,62 @@ class _DukaanFloatingNavBarState extends State<DukaanFloatingNavBar>
                         ),
                       ),
                     ),
+                    Row(
+                      children: List.generate(_items.length, (index) {
+                        final item = _items[index];
+                        final bool isSelected = currentIndex == index;
 
-                    Positioned.fill(
-                      child: Row(
-                        children: List.generate(_items.length, (index) {
-                          final item = _items[index];
-                          final bool isSelected = currentIndex == index;
-
-                          return Expanded(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () =>
-                                  widget.provider.changeNavIndex(index),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  SizedBox(height: topOffset),
-                                  // Icon box ki height = pillHeight (bilkul center mein)
-                                  SizedBox(
-                                    height: metrics.pillHeight,
-                                    child: Center(
-                                      child: AnimatedScale(
-                                        scale: isSelected ? 1.08 : 1.0,
-                                        duration: const Duration(
-                                          milliseconds: 250,
-                                        ),
-                                        child: Icon(
-                                          isSelected
-                                              ? item.filledIcon
-                                              : item.outlinedIcon,
-                                          size: ScreenResponsive.getValue(
-                                            context,
-                                            mobile: 22.sp,
-                                            tablet: 26.sp,
-                                          ),
-                                          color: isSelected
-                                              ? Colors.white
-                                              : _inactiveColor,
-                                        ),
+                        return Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => widget.provider.changeNavIndex(index),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  height: metrics.pillHeight,
+                                  child: Center(
+                                    child: AnimatedScale(
+                                      scale: isSelected ? 1.08 : 1.0,
+                                      duration: const Duration(
+                                        milliseconds: 250,
                                       ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 3.h),
-
-                                  Flexible(
-                                    child: Text(
-                                      item.label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: ScreenResponsive.getValue(
-                                          context,
-                                          mobile: 11.sp,
-                                          tablet: 14.sp,
-                                        ),
-                                        fontWeight: isSelected
-                                            ? FontWeight.w800
-                                            : FontWeight.w500,
+                                      child: Icon(
+                                        isSelected
+                                            ? item.filledIcon
+                                            : item.outlinedIcon,
+                                        size: metrics.iconSize,
                                         color: isSelected
-                                            ? _primaryGreen
+                                            ? Colors.white
                                             : _inactiveColor,
-                                        decoration: TextDecoration.none,
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textScaler: TextScaler.noScaling,
+                                    style: TextStyle(
+                                      fontSize: metrics.fontSize,
+                                      height: 1.1,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w800
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? _primaryGreen
+                                          : _inactiveColor,
+                                      decoration: TextDecoration.none,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          );
-                        }),
-                      ),
+                          ),
+                        );
+                      }),
                     ),
                   ],
                 );

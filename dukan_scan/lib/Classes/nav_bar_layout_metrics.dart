@@ -1,4 +1,3 @@
-import 'package:dukan_scan/responsive/screen_responsive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -11,9 +10,9 @@ class NavBarLayoutMetrics {
   final double slotWidth;
   final double pillWidth;
   final double pillHeight;
-  final double pillTopOffset;
   final double iconSize;
   final double fontSize;
+  final double borderRadius;
 
   const NavBarLayoutMetrics._({
     required this.isTablet,
@@ -24,31 +23,31 @@ class NavBarLayoutMetrics {
     required this.slotWidth,
     required this.pillWidth,
     required this.pillHeight,
-    required this.pillTopOffset,
     required this.iconSize,
     required this.fontSize,
+    required this.borderRadius,
   });
 
   factory NavBarLayoutMetrics.fromContext(
     BuildContext context, {
     required int itemCount,
   }) {
-    final isTablet = ScreenResponsive.isTablet(context);
-    final screenWidth = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
+    final bool isTablet = size.shortestSide >= 600 || size.width >= 600;
 
     final double barWidth = isTablet
-        ? (screenWidth * 0.68).clamp(480.0, 620.0)
-        : screenWidth - 32.w;
-    final double barHeight = isTablet ? 96.0 : 82.h;
-    final double horizontalPadding = isTablet ? 18.0 : 12.w;
-    final double innerWidth = barWidth - (horizontalPadding * 2);
+        ? (size.width * 0.65).clamp(500.0, 640.0)
+        : size.width - 32.w;
+    final double barHeight = isTablet ? 96.0 : 76.h;
+    final double horizontalPadding = isTablet ? 20.0 : 12.w;
+    final double innerWidth = barWidth - (horizontalPadding * 2) - 2.4;
     final double slotWidth = innerWidth / itemCount;
-    final double pillWidth = slotWidth * 0.76;
+    final double pillWidth = slotWidth * 0.74;
     final double pillHeight = isTablet ? 44.0 : 38.h;
-    final double pillTopOffset = isTablet ? 10.0 : 8.h;
 
-    final double iconSize = isTablet ? 24.0 : 22.sp;
+    final double iconSize = isTablet ? 24.0 : 21.sp;
     final double fontSize = isTablet ? 13.0 : 11.sp;
+    final double borderRadius = isTablet ? 48.0 : 42.r;
 
     return NavBarLayoutMetrics._(
       isTablet: isTablet,
@@ -59,9 +58,9 @@ class NavBarLayoutMetrics {
       slotWidth: slotWidth,
       pillWidth: pillWidth,
       pillHeight: pillHeight,
-      pillTopOffset: pillTopOffset,
       iconSize: iconSize,
       fontSize: fontSize,
+      borderRadius: borderRadius,
     );
   }
 
