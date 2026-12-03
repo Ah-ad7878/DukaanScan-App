@@ -223,7 +223,7 @@ class _ProductScreenState extends State<ProductScreen> {
           bottom: 16.h,
           child: ElevatedButton.icon(
             onPressed: () => AddProductBottomSheet.show(context),
-            icon: Icon(Icons.add, size: 20.sp, color: const Color(0xFF1E293B)),
+            icon: Icon(Icons.add, size: 40.sp, color: const Color(0xFF1E293B)),
             label: Text(
               'Naya Product',
               style: TextStyle(
