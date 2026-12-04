@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dukan_scan/Classes/udhar_customer.dart';
 import 'package:dukan_scan/Classes/udhar_service.dart';
 import 'package:dukan_scan/Classes/what_app_bill_helper.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 enum UdhaarFilter { sab, baqaya, clear }
@@ -154,6 +156,32 @@ class UdhaarProvider extends ChangeNotifier {
       currentBill: 0,
       remainingUdhaar: customer.remainingUdhaar,
     );
+  }
+
+  Future<void> deleteCustomer(String customerId) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    try {
+      final customerRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('customers')
+          .doc(customerId);
+
+      final ledgerSnapshot = await customerRef.collection('ledger').get();
+      final batch = FirebaseFirestore.instance.batch();
+
+      for (final doc in ledgerSnapshot.docs) {
+        batch.delete(doc.reference);
+      }
+
+      batch.delete(customerRef);
+      await batch.commit();
+    } catch (e) {
+      debugPrint('Error deleting customer: $e');
+      rethrow;
+    }
   }
 
   @override
