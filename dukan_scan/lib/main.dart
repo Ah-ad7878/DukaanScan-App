@@ -9,6 +9,7 @@ import 'package:dukan_scan/providers/product_page_provider.dart';
 import 'package:dukan_scan/providers/scanner_provider.dart';
 import 'package:dukan_scan/providers/signup_screen_provider.dart';
 import 'package:dukan_scan/providers/splash_screen_provider.dart';
+import 'package:dukan_scan/providers/udhaar_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -36,6 +37,8 @@ void main() async {
             apiKey: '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',
           ),
         ),
+
+        ChangeNotifierProvider(create: (context) => UdhaarProvider()),
       ],
       child: const NameBar(),
     ),
