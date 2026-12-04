@@ -45,58 +45,120 @@ class HomePageGreenColorContainer extends StatelessWidget {
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    NavigatorClass.aiChatBotPageRouteName,
-                  );
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ScreenResponsive.getValue(
-                      context,
-                      mobile: 12.w,
-                      tablet: 16.w,
-                    ),
-                    vertical: ScreenResponsive.getValue(
-                      context,
-                      mobile: 6.h,
-                      tablet: 8.h,
-                    ),
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE5A922),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.auto_awesome,
-                        size: ScreenResponsive.getValue(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        NavigatorClass.udhaarKhataScreenRouteName,
+                      );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: ScreenResponsive.getValue(
                           context,
-                          mobile: 14.sp,
-                          tablet: 18.sp,
+                          mobile: 10.w,
+                          tablet: 14.w,
                         ),
-                        color: const Color(0xFF1E293B),
+                        vertical: ScreenResponsive.getValue(
+                          context,
+                          mobile: 6.h,
+                          tablet: 8.h,
+                        ),
                       ),
-                      SizedBox(width: 5.w),
-                      Text(
-                        'AI Munshi',
-                        style: TextStyle(
-                          color: const Color(0xFF1E293B),
-                          fontSize: ScreenResponsive.getValue(
-                            context,
-                            mobile: 12.sp,
-                            tablet: 15.sp,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20.r),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.menu_book_rounded,
+                            size: ScreenResponsive.getValue(
+                              context,
+                              mobile: 14.sp,
+                              tablet: 18.sp,
+                            ),
+                            color: Colors.white,
                           ),
-                          fontWeight: FontWeight.w800,
+                          SizedBox(width: 4.w),
+                          Text(
+                            'Udhaar',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: ScreenResponsive.getValue(
+                                context,
+                                mobile: 12.sp,
+                                tablet: 15.sp,
+                              ),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        NavigatorClass.aiChatBotPageRouteName,
+                      );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: ScreenResponsive.getValue(
+                          context,
+                          mobile: 12.w,
+                          tablet: 16.w,
+                        ),
+                        vertical: ScreenResponsive.getValue(
+                          context,
+                          mobile: 6.h,
+                          tablet: 8.h,
                         ),
                       ),
-                    ],
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5A922),
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.auto_awesome,
+                            size: ScreenResponsive.getValue(
+                              context,
+                              mobile: 14.sp,
+                              tablet: 18.sp,
+                            ),
+                            color: const Color(0xFF1E293B),
+                          ),
+                          SizedBox(width: 5.w),
+                          Text(
+                            'AI Munshi',
+                            style: TextStyle(
+                              color: const Color(0xFF1E293B),
+                              fontSize: ScreenResponsive.getValue(
+                                context,
+                                mobile: 12.sp,
+                                tablet: 15.sp,
+                              ),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),

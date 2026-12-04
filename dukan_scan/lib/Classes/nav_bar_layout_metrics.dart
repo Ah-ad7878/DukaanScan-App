@@ -38,7 +38,7 @@ class NavBarLayoutMetrics {
     final double barWidth = isTablet
         ? (size.width * 0.65).clamp(500.0, 640.0)
         : size.width - 32.w;
-    final double barHeight = isTablet ? 96.0 : 76.h;
+    final double barHeight = isTablet ? 96.0 : 72.h;
     final double horizontalPadding = isTablet ? 20.0 : 12.w;
     final double innerWidth = barWidth - (horizontalPadding * 2) - 2.4;
     final double slotWidth = innerWidth / itemCount;
