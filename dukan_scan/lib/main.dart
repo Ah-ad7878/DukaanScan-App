@@ -34,7 +34,7 @@ void main() async {
         ChangeNotifierProvider(create: (context) => BillPreviewProvider()),
         ChangeNotifierProvider(
           create: (context) => AiReportProvider(
-            apiKey: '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',
+            apiKey: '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',
           ),
         ),
 
