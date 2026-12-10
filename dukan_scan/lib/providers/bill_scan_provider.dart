@@ -143,4 +143,38 @@ class BillingProvider extends ChangeNotifier {
       return null;
     }
   }
+
+  Future<bool> deductStockForUdhaar() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || _cartItems.isEmpty) return false;
+
+    _isSaving = true;
+    notifyListeners();
+
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final shopRef = firestore.collection('shop').doc(user.uid);
+      final batch = firestore.batch();
+
+      for (final item in _cartItems) {
+        final productRef = shopRef.collection('products').doc(item.productId);
+        batch.update(productRef, {
+          'stock': FieldValue.increment(-item.quantity),
+        });
+      }
+
+      await batch.commit();
+
+      _cartItems.clear();
+      _lastScannedCode = null;
+      _isSaving = false;
+      _isBillSaved = true;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _isSaving = false;
+      notifyListeners();
+      return false;
+    }
+  }
 }

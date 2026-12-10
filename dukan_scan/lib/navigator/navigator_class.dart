@@ -1,3 +1,4 @@
+import 'package:dukan_scan/screens/add_udhaar_to_udhaar_screen.dart';
 import 'package:dukan_scan/screens/ai_chat_page.dart';
 import 'package:dukan_scan/screens/customer_detail_screen.dart';
 import 'package:dukan_scan/screens/home_screen.dart';
@@ -15,6 +16,7 @@ class NavigatorClass {
   static const String aiChatBotPageRouteName = '/aiPage';
   static const String udhaarKhataScreenRouteName = '/udhaarKhata';
   static const String customerDetailscreenRouteName = '/customerDetail';
+  static const String addBillToUdhaarScreeen = '/addBillToUdhaar';
 
   static Route<dynamic> onGenerate(RouteSettings setting) {
     if (setting.name == splahScreenRouteName) {
@@ -38,6 +40,14 @@ class NavigatorClass {
         builder: (context) => CustomerDetailScreen(
           customerId: args['customerId'] as String,
           shopName: args['shopName'] as String? ?? 'DukaanScan Store',
+        ),
+      );
+    } else if (setting.name == addBillToUdhaarScreeen) {
+      final args = setting.arguments as Map<String, dynamic>;
+      return MaterialPageRoute(
+        builder: (context) => AddBillToUdhaarScreen(
+          prefilledItems: args['items'] as String,
+          prefilledAmount: args['amount'] as double,
         ),
       );
     } else {
