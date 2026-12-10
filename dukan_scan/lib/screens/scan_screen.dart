@@ -1,9 +1,9 @@
-import 'package:dukan_scan/Classes/billing_helper_class.dart';
 import 'package:dukan_scan/providers/bill_scan_provider.dart';
 import 'package:dukan_scan/providers/home_screen_provider.dart';
 import 'package:dukan_scan/responsive/screen_responsive.dart';
 import 'package:dukan_scan/widgets/qty.widget.dart';
 import 'package:dukan_scan/widgets/scan_page_camera_section.dart';
+import 'package:dukan_scan/widgets/show_payment_method_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -252,16 +252,28 @@ class _BillingScreenState extends State<BillingScreen> {
                           child: SizedBox(
                             height: 50.h,
                             child: OutlinedButton(
-                              onPressed: billingProvider.isSaving
+                              onPressed:
+                                  billingProvider.isSaving ||
+                                      billingProvider.cartItems.isEmpty
                                   ? null
                                   : () async {
-                                      final saved =
-                                          await BillingHelper.handleSave(
+                                      final summary = billingProvider.cartItems
+                                          .map(
+                                            (item) =>
+                                                '${item.name} (x${item.quantity})',
+                                          )
+                                          .join(', ');
+
+                                      final isCompleted =
+                                          await showPaymentModeDialog(
                                             context: context,
-                                            billingProvider: billingProvider,
                                             billNumber: _formattedBillNo,
+                                            totalAmount:
+                                                billingProvider.totalAmount,
+                                            itemsSummary: summary,
                                           );
-                                      if (saved && mounted) {
+
+                                      if (isCompleted == true && mounted) {
                                         setState(() => _billCounter++);
                                       }
                                     },
