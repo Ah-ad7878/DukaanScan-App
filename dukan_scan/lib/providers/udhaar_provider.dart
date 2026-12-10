@@ -37,7 +37,6 @@ class UdhaarProvider extends ChangeNotifier {
   double get kulBaqayaWasoolKarna =>
       _allCustomers.fold(0.0, (sum, c) => sum + c.remainingUdhaar);
 
-  //for filter data
   List<UdhaarCustomer> get filteredCustomers {
     return _allCustomers.where((c) {
       final matchesFilter = switch (_selectedFilter) {
@@ -70,7 +69,6 @@ class UdhaarProvider extends ChangeNotifier {
     );
   }
 
-  //search query
   void setSearchQuery(String query) {
     _searchQuery = query;
     notifyListeners();
@@ -81,7 +79,6 @@ class UdhaarProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  //add new cusromer to firestore
   Future<String?> addnewCustomer({
     required String name,
     required String phone,
@@ -189,57 +186,38 @@ class UdhaarProvider extends ChangeNotifier {
     required String itemsDescription,
     required double amount,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
-    final customersRef = FirebaseFirestore.instance
-        .collection('shop')
-        .doc(uid)
-        .collection('customers');
-
-    String customerId;
-
-    if (phoneNumber.isNotEmpty) {
-      final existing = await customersRef
-          .where('phone', isEqualTo: phoneNumber)
-          .limit(1)
-          .get();
-
-      if (existing.docs.isNotEmpty) {
-        customerId = existing.docs.first.id;
-        final currentBalance = (existing.docs.first.data()['totalUdhaar'] ?? 0)
-            .toDouble();
-        await customersRef.doc(customerId).update({
-          'totalUdhaar': currentBalance + amount,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      } else {
-        final newDoc = await customersRef.add({
-          'name': customerName,
-          'phone': phoneNumber,
-          'totalUdhaar': amount,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-        customerId = newDoc.id;
-      }
-    } else {
-      final newDoc = await customersRef.add({
-        'name': customerName,
-        'phone': '',
-        'totalUdhaar': amount,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-      customerId = newDoc.id;
-    }
-
-    await customersRef.doc(customerId).collection('transactions').add({
-      'type': 'udhaar',
-      'amount': amount,
-      'items': itemsDescription,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-
+    _isSaving = true;
     notifyListeners();
+
+    try {
+      String? customerId;
+
+      final existingIndex = _allCustomers.indexWhere(
+        (c) =>
+            (phoneNumber.isNotEmpty && c.phone == phoneNumber) ||
+            c.name.toLowerCase() == customerName.toLowerCase(),
+      );
+
+      if (existingIndex != -1) {
+        customerId = _allCustomers[existingIndex].id;
+      } else {
+        customerId = await _service.addCustomer(
+          name: customerName,
+          phone: phoneNumber,
+        );
+      }
+
+      await _service.addUdhaarBill(
+        customerId: customerId,
+        billAmount: amount,
+        itemsSummary: itemsDescription.isEmpty
+            ? 'Udhaar Bill'
+            : itemsDescription,
+      );
+    } finally {
+      _isSaving = false;
+      notifyListeners();
+    }
   }
 
   @override

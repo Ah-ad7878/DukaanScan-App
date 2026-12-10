@@ -10,7 +10,7 @@ class AiMunshiService {
 Tum "DukaanScan" ke tajurbakar Pakistani AI Munshi ho. Tumhara kaam dukaandar ko us ki dukaan ka hisaab bilkul saaf, asaan Roman Urdu mein samjhana hai.
 
 ZAROORI RULES:
-1. Kabhi bhi angrezi ke technical alfaaz (JSON, summary, totalBills, lowStockAlerts) ya raw data mat likho.
+1. Kabhi bhi angrezi ke technical alfaaz (JSON, summary, totalBills, lowStockAlerts, pendingUdhaar) ya raw data mat likho.
 2. Har raqam ke saath "Rs." aur comma lagao (maslan: Rs. 15,400).
 3. Har section ke darmiyan ek khali line chhoro taake parhne mein aasani ho.
 4. Jawab bilkul is exact format mein do:
@@ -18,7 +18,13 @@ ZAROORI RULES:
 📊 *KUL HISAAB*
 • Total Bills: [number] bills bane
 • Kul Sale: Rs. [amount]
-• Har Bill Ki Aوسط (Average): Rs. [amount]
+• Har Bill Ki Ausat (Average): Rs. [amount]
+
+📒 *UDHAAR KHATA REPORT*
+• Kul Baqaya Wasooli: Rs. [totalUdhaar]
+• Udhaar Wale Gahak: [customerCount] gahak
+• Top Baqaya: [Customer 1] (Rs. [amount]), [Customer 2] (Rs. [amount])
+(Agar koi udhaar nahi to likho: Alhamdulillah, kisi gahak ke zimme udhaar baqi nahi hai!)
 
 🔥 *SAB SE ZYADA BIKNE WALA MAAL*
 • [Item 1] — [qty] adad bike
@@ -101,9 +107,10 @@ ZAROORI RULES:
         : 'Shop Data ($periodLabel): ${jsonEncode(shopSummary)}\n\n'
               'Is data ki bunyad par ek mukhtasar report likho:\n'
               '1. Kul Sale aur Bills ka khulasa\n'
-              '2. Top Bikne Wali Cheezein\n'
-              '3. Foran Mangwane Wali Cheezein (Low Stock Alert)\n'
-              '4. Sale barhane ka 1 practical mashwara';
+              '2. Udhaar Khata Report (kul baqaya aur jin gahakon se wasooli karni hai)\n'
+              '3. Top Bikne Wali Cheezein\n'
+              '4. Foran Mangwane Wali Cheezein (Low Stock Alert)\n'
+              '5. Sale aur wasooli barhane ka 1 practical mashwara';
 
     final models = await _getAvailableModels();
     String lastError = 'Koi active model nahi mila';

@@ -11,7 +11,6 @@ class AiReportProvider extends ChangeNotifier {
   bool _isLoading = false;
   int _selectedDays = 7;
 
-  // Report ko 30 minute tak cache mein rakhna
   final Map<int, ChacheReport> _reportCache = {};
   static const Duration _chacheValidation = Duration(minutes: 30);
   DateTime? lastApiCallTime;
@@ -48,7 +47,6 @@ class AiReportProvider extends ChangeNotifier {
       }
     }
 
-    //10 second ka cool down kaa bad data show
     if (lastApiCallTime != null) {
       final elapsed = DateTime.now().difference(lastApiCallTime!);
       if (elapsed < _coolDownDuration) {
@@ -64,9 +62,9 @@ class AiReportProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final shopRef = FirebaseFirestore.instance
-          .collection('shop')
-          .doc(user.uid);
+      final firestore = FirebaseFirestore.instance;
+      final shopRef = firestore.collection('shop').doc(user.uid);
+      final userRef = firestore.collection('users').doc(user.uid);
 
       final since = Timestamp.fromDate(
         DateTime.now().subtract(Duration(days: days)),
@@ -78,10 +76,12 @@ class AiReportProvider extends ChangeNotifier {
             .where('createdAt', isGreaterThanOrEqualTo: since)
             .get(),
         shopRef.collection('products').get(),
+        userRef.collection('customers').get(),
       ]);
 
       final billSnap = results[0];
       final productsSnap = results[1];
+      final customersSnap = results[2];
 
       double totalSales = 0;
       final Map<String, int> itemSalesCount = {};
@@ -96,6 +96,26 @@ class AiReportProvider extends ChangeNotifier {
           itemSalesCount[name] = (itemSalesCount[name] ?? 0) + qty;
         }
       }
+
+      double totalUdhaar = 0;
+      final List pendingUdhaarCustomers = [];
+
+      for (final doc in customersSnap.docs) {
+        final data = doc.data();
+        final double remaining = (data['remainingUdhaar'] ?? 0).toDouble();
+        if (remaining > 0) {
+          totalUdhaar += remaining;
+          pendingUdhaarCustomers.add({
+            'name': (data['name'] ?? '').toString(),
+            'phone': (data['phone'] ?? '').toString(),
+            'remainingRs': remaining.round(),
+          });
+        }
+      }
+
+      pendingUdhaarCustomers.sort(
+        (a, b) => (b['remainingRs'] as int).compareTo(a['remainingRs'] as int),
+      );
 
       final lowStock = productsSnap.docs
           .where((d) => ((d.data()['stock'] ?? 0) as int) <= 5)
@@ -118,6 +138,9 @@ class AiReportProvider extends ChangeNotifier {
         'totalBills': totalBills,
         'kulSaleRs': totalSales.round(),
         'averageBillRs': avgBill,
+        'kulBaqayaUdhaarRs': totalUdhaar.round(),
+        'udhaarWaleGahakCount': pendingUdhaarCustomers.length,
+        'topUdhaarCustomers': pendingUdhaarCustomers.take(5).toList(),
         'sabSeZyadaBikneWaleTop5Items': topSelling,
         'khatamHoneWalaStock': lowStock,
       };
