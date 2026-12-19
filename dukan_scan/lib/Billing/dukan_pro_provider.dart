@@ -11,9 +11,9 @@ class DukanProProvider extends ChangeNotifier {
     DukanBillingService? billing,
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-  })  : _billing = billing ?? DukanBillingService(),
-        _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  }) : _billing = billing ?? DukanBillingService(),
+       _firestore = firestore ?? FirebaseFirestore.instance,
+       _auth = auth ?? FirebaseAuth.instance;
 
   final DukanBillingService _billing;
   final FirebaseFirestore _firestore;
@@ -34,8 +34,8 @@ class DukanProProvider extends ChangeNotifier {
     notifyListeners();
 
     await _authSub?.cancel();
-    _authSub = _auth.authStateChanges().listen((_) {
-      attachUserListener();
+    _authSub = _auth.authStateChanges().listen((user) {
+      unawaited(_attachUserListener(user?.uid));
     });
 
     if (!DukaanConfig.isDirectApk) {
@@ -49,16 +49,18 @@ class DukanProProvider extends ChangeNotifier {
       );
     }
 
-    attachUserListener();
+    await _attachUserListener(_auth.currentUser?.uid);
     isLoading = false;
     notifyListeners();
   }
 
-  void attachUserListener() {
-    _userSub?.cancel();
-    final uid = _auth.currentUser?.uid;
+  Future<void> _attachUserListener(String? uid) async {
+    await _userSub?.cancel();
+    _userSub = null;
+
     if (uid == null) {
       isPro = false;
+      statusMessage = null;
       notifyListeners();
       return;
     }
@@ -69,10 +71,13 @@ class DukanProProvider extends ChangeNotifier {
         .snapshots()
         .listen(
           (doc) {
-            isPro = doc.data()?['isPro'] == true;
+            final data = doc.data();
+            isPro = data?['isPro'] == true;
+            statusMessage = null;
             notifyListeners();
           },
-          onError: (_) {
+          onError: (Object error) {
+            isPro = false;
             statusMessage = 'Unable to sync Pro status.';
             notifyListeners();
           },
@@ -120,8 +125,8 @@ class DukanProProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    _authSub?.cancel();
-    _userSub?.cancel();
+    unawaited(_authSub?.cancel());
+    unawaited(_userSub?.cancel());
     _billing.dispose();
     super.dispose();
   }

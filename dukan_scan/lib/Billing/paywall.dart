@@ -9,16 +9,21 @@ Future<void> showDukanPaywallSheet(
   BuildContext context, {
   bool strictLock = false,
 }) {
+  if (!context.mounted) return Future.value();
+
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     isDismissible: !strictLock,
     enableDrag: !strictLock,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) =>
-        PopScope(canPop: !strictLock, child: const _DukanPaywallContent()),
+    builder: (_) => PopScope(
+      canPop: !strictLock,
+      child: const _DukanPaywallContent(),
+    ),
   );
 }
 
@@ -59,9 +64,9 @@ class _DukanPaywallContent extends StatelessWidget {
                   : () async {
                       if (DukaanConfig.isDirectApk) {
                         await showDirectLicenseDialog(context);
-                        if (context.mounted &&
-                            context.read<DukanProProvider>().isPro) {
-                          Navigator.of(context).pop();
+                        if (!context.mounted) return;
+                        if (context.read<DukanProProvider>().isPro) {
+                          Navigator.of(context, rootNavigator: true).pop();
                         }
                       } else {
                         await pro.buyLifetimePro();
@@ -93,12 +98,14 @@ class _DukanPaywallContent extends StatelessWidget {
                 onPressed: pro.isLoading
                     ? null
                     : () async {
-                        await FirebaseAuth.instance.signOut();
-                        if (!context.mounted) return;
-                        Navigator.of(
+                        final rootNav = Navigator.of(
                           context,
                           rootNavigator: true,
-                        ).popUntil((r) => r.isFirst);
+                        );
+                        if (rootNav.canPop()) {
+                          rootNav.pop();
+                        }
+                        await FirebaseAuth.instance.signOut();
                       },
                 child: const Text('Logout'),
               ),
