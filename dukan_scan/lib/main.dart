@@ -1,3 +1,4 @@
+import 'package:dukan_scan/Billing/dukan_pro_provider.dart';
 import 'package:dukan_scan/firebase_options.dart';
 import 'package:dukan_scan/navigator/navigator_class.dart';
 import 'package:dukan_scan/providers/ai_report_provider.dart';
@@ -21,6 +22,8 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await ScreenUtil.ensureScreenSize();
 
+  const groqApiKey = String.fromEnvironment('GROQ_API_KEY');
+
   runApp(
     MultiProvider(
       providers: [
@@ -33,12 +36,12 @@ void main() async {
         ChangeNotifierProvider(create: (context) => BillingProvider()),
         ChangeNotifierProvider(create: (context) => BillPreviewProvider()),
         ChangeNotifierProvider(
-          create: (context) => AiReportProvider(
-            apiKey: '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',
-          ),
+          create: (context) => AiReportProvider(apiKey: groqApiKey),
         ),
-
         ChangeNotifierProvider(create: (context) => UdhaarProvider()),
+        ChangeNotifierProvider(
+          create: (context) => DukanProProvider()..init(),
+        ),
       ],
       child: const NameBar(),
     ),
