@@ -7,11 +7,20 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 class DukanProProvider extends ChangeNotifier {
-  DukanProProvider({DukanBillingService? billing})
-    : _billing = billing ?? DukanBillingService();
+  DukanProProvider({
+    DukanBillingService? billing,
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+  })  : _billing = billing ?? DukanBillingService(),
+        _firestore = firestore ?? FirebaseFirestore.instance,
+        _auth = auth ?? FirebaseAuth.instance;
 
   final DukanBillingService _billing;
+  final FirebaseFirestore _firestore;
+  final FirebaseAuth _auth;
+
   StreamSubscription<DocumentSnapshot>? _userSub;
+  StreamSubscription<User?>? _authSub;
 
   bool isPro = false;
   bool isLoading = true;
@@ -21,7 +30,13 @@ class DukanProProvider extends ChangeNotifier {
 
   Future<void> init() async {
     isLoading = true;
+    statusMessage = null;
     notifyListeners();
+
+    await _authSub?.cancel();
+    _authSub = _auth.authStateChanges().listen((_) {
+      attachUserListener();
+    });
 
     if (!DukaanConfig.isDirectApk) {
       await _billing.initialize(
@@ -41,24 +56,36 @@ class DukanProProvider extends ChangeNotifier {
 
   void attachUserListener() {
     _userSub?.cancel();
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = _auth.currentUser?.uid;
     if (uid == null) {
       isPro = false;
       notifyListeners();
       return;
     }
 
-    _userSub = FirebaseFirestore.instance
+    _userSub = _firestore
         .collection('users')
         .doc(uid)
         .snapshots()
-        .listen((doc) {
-          isPro = doc.data()?['isPro'] == true;
-          notifyListeners();
-        });
+        .listen(
+          (doc) {
+            isPro = doc.data()?['isPro'] == true;
+            notifyListeners();
+          },
+          onError: (_) {
+            statusMessage = 'Unable to sync Pro status.';
+            notifyListeners();
+          },
+        );
   }
 
   Future<void> buyLifetimePro() async {
+    if (DukaanConfig.isDirectApk) {
+      statusMessage = 'Use activation code for direct APK builds.';
+      notifyListeners();
+      return;
+    }
+
     isLoading = true;
     statusMessage = null;
     notifyListeners();
@@ -72,16 +99,28 @@ class DukanProProvider extends ChangeNotifier {
   }
 
   Future<void> restorePurchases() async {
+    if (DukaanConfig.isDirectApk) {
+      statusMessage = 'Restore is only available on Google Play builds.';
+      notifyListeners();
+      return;
+    }
+
     isLoading = true;
     statusMessage = null;
     notifyListeners();
-    await _billing.restorePurchases();
-    isLoading = false;
-    notifyListeners();
+    try {
+      await _billing.restorePurchases();
+    } catch (e) {
+      statusMessage = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
   }
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _userSub?.cancel();
     _billing.dispose();
     super.dispose();

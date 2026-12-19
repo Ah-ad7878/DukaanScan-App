@@ -32,15 +32,22 @@ class DukanBillingService {
       return;
     }
 
-    _subscription?.cancel();
+    await _subscription?.cancel();
     _subscription = _iap.purchaseStream.listen(
       (purchases) => _handlePurchases(purchases, onStatus),
       onError: (_) => onStatus(false, 'Purchase stream error.'),
     );
 
     final response = await _iap.queryProductDetails({lifetimeProductId});
+    if (response.error != null) {
+      onStatus(false, response.error!.message);
+      return;
+    }
+
     if (response.productDetails.isNotEmpty) {
       lifetimeProduct = response.productDetails.first;
+    } else if (response.notFoundIDs.isNotEmpty) {
+      onStatus(false, 'Product not found in Play Console.');
     }
   }
 
@@ -55,7 +62,9 @@ class DukanBillingService {
   }
 
   Future<void> restorePurchases() async {
-    if (!isAvailable) return;
+    if (!isAvailable) {
+      throw StateError('Play Billing is not available on this build.');
+    }
     await _iap.restorePurchases();
   }
 
@@ -70,20 +79,26 @@ class DukanBillingService {
         case PurchaseStatus.pending:
           onStatus(false, 'Payment pending...');
           break;
+
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          await _unlockFirestoreEntitlement(purchase);
+          final uid = _auth.currentUser?.uid;
+          if (uid == null) {
+            onStatus(false, 'Login required to sync Pro entitlement.');
+            continue;
+          }
+
+          await _unlockFirestoreEntitlement(uid, purchase);
           if (purchase.pendingCompletePurchase) {
             await _iap.completePurchase(purchase);
           }
           onStatus(true, 'DukaanScan Pro unlocked.');
           break;
+
         case PurchaseStatus.error:
-          if (purchase.pendingCompletePurchase) {
-            await _iap.completePurchase(purchase);
-          }
           onStatus(false, purchase.error?.message ?? 'Purchase failed.');
           break;
+
         case PurchaseStatus.canceled:
           onStatus(false, 'Purchase canceled.');
           break;
@@ -91,10 +106,10 @@ class DukanBillingService {
     }
   }
 
-  Future<void> _unlockFirestoreEntitlement(PurchaseDetails purchase) async {
-    final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
-
+  Future<void> _unlockFirestoreEntitlement(
+    String uid,
+    PurchaseDetails purchase,
+  ) async {
     await _firestore.collection('users').doc(uid).set({
       'isPro': true,
       'proSource': 'google_play',
