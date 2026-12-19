@@ -49,6 +49,7 @@ dependencies:
   url_launcher: ^6.3.3
   google_generative_ai: ^0.4.7
   intl: ^0.20.3
+  in_app_purchase: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
