@@ -50,6 +50,7 @@ dependencies:
   google_generative_ai: ^0.4.7
   intl: ^0.20.3
   in_app_purchase: any
+  speech_to_text: ^7.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

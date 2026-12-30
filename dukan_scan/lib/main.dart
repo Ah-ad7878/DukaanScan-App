@@ -11,6 +11,7 @@ import 'package:dukan_scan/providers/scanner_provider.dart';
 import 'package:dukan_scan/providers/signup_screen_provider.dart';
 import 'package:dukan_scan/providers/splash_screen_provider.dart';
 import 'package:dukan_scan/providers/udhaar_provider.dart';
+import 'package:dukan_scan/providers/voice_bill_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,8 +40,9 @@ void main() async {
           create: (context) => AiReportProvider(apiKey: groqApiKey),
         ),
         ChangeNotifierProvider(create: (context) => UdhaarProvider()),
+        ChangeNotifierProvider(create: (context) => DukanProProvider()..init()),
         ChangeNotifierProvider(
-          create: (context) => DukanProProvider()..init(),
+          create: (context) => VoiceBillProvider(groqApiKey: groqApiKey),
         ),
       ],
       child: const NameBar(),

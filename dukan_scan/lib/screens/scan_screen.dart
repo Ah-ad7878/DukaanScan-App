@@ -4,6 +4,7 @@ import 'package:dukan_scan/responsive/screen_responsive.dart';
 import 'package:dukan_scan/widgets/qty.widget.dart';
 import 'package:dukan_scan/widgets/scan_page_camera_section.dart';
 import 'package:dukan_scan/widgets/show_payment_method_dialog.dart';
+import 'package:dukan_scan/widgets/voice_bottom_sheet_func.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -17,7 +18,6 @@ class BillingScreen extends StatefulWidget {
 
 class _BillingScreenState extends State<BillingScreen> {
   int _billCounter = 127;
-
   String get _formattedBillNo => '#${_billCounter.toString().padLeft(4, '0')}';
 
   @override
@@ -66,27 +66,57 @@ class _BillingScreenState extends State<BillingScreen> {
                         ),
                       ],
                     ),
-                    InkWell(
-                      onTap: billingProvider.clearCart,
-                      borderRadius: BorderRadius.circular(20.r),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 8.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
+                    Row(
+                      children: [
+                        InkWell(
+                          onTap: () => openVoiceBillSheet(
+                            context: context,
+                            billingProvider: billingProvider,
+                            formattedBillNo: _formattedBillNo,
+                            onBillCompleted: () {
+                              if (mounted) {
+                                setState(() => _billCounter++);
+                              }
+                            },
+                          ),
                           borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        child: Text(
-                          'Saaf karein',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w600,
+                          child: Container(
+                            padding: EdgeInsets.all(8.w),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE5A922),
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            child: Icon(
+                              Icons.mic,
+                              color: const Color(0xFF1E293B),
+                              size: 20.sp,
+                            ),
                           ),
                         ),
-                      ),
+                        SizedBox(width: 10.w),
+                        InkWell(
+                          onTap: billingProvider.clearCart,
+                          borderRadius: BorderRadius.circular(20.r),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 8.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            child: Text(
+                              'Saaf karein',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

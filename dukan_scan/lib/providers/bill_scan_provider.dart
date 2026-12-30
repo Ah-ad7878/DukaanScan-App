@@ -100,6 +100,79 @@ class BillingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Map<String, List<String>> addItemsFromVoice(
+    List<dynamic> voiceItems,
+    List allProducts,
+  ) {
+    final List<String> added = [];
+    final List<String> notFound = [];
+    final List<String> outOfStock = [];
+
+    for (final vItem in voiceItems) {
+      final spokenName = vItem.name.toString().trim().toLowerCase();
+      final int requestedQty = (vItem.quantity is num)
+          ? (vItem.quantity as num).round().clamp(1, 999)
+          : 1;
+
+      if (spokenName.isEmpty) continue;
+
+      Map<String, dynamic>? matchedProduct;
+      for (final p in allProducts) {
+        final pName = (p['name'] ?? '').toString().trim().toLowerCase();
+        if (pName == spokenName ||
+            pName.contains(spokenName) ||
+            spokenName.contains(pName)) {
+          matchedProduct = p;
+          break;
+        }
+      }
+
+      if (matchedProduct == null) {
+        notFound.add(vItem.name.toString());
+        continue;
+      }
+
+      final int stock = (matchedProduct['stock'] ?? 0) as int;
+      final String productId = matchedProduct['id'].toString();
+      final String productName = (matchedProduct['name'] ?? '').toString();
+
+      if (stock <= 0) {
+        outOfStock.add(productName);
+        continue;
+      }
+
+      final existingIndex = _cartItems.indexWhere(
+        (item) => item.productId == productId,
+      );
+
+      if (existingIndex != -1) {
+        final newQty = _cartItems[existingIndex].quantity + requestedQty;
+        _cartItems[existingIndex].quantity = newQty > stock ? stock : newQty;
+      } else {
+        final finalQty = requestedQty > stock ? stock : requestedQty;
+        _cartItems.add(
+          BillItemModel(
+            productId: productId,
+            name: productName,
+            barcode: (matchedProduct['barcode'] ?? '').toString(),
+            price: (matchedProduct['price'] ?? 0).toDouble(),
+            availableStock: stock,
+            quantity: finalQty,
+          ),
+        );
+      }
+
+      added.add(productName);
+    }
+
+    if (added.isNotEmpty) {
+      _isBillSaved = false;
+      notifyListeners();
+    }
+
+    return {'added': added, 'notFound': notFound, 'outOfStock': outOfStock};
+  }
+
   Future<String?> saveBill({required String billNumber}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || _cartItems.isEmpty) return null;
