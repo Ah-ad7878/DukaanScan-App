@@ -25,16 +25,17 @@ void showLogoutDialog(BuildContext context) {
             foregroundColor: Colors.white,
           ),
           onPressed: () async {
-            Navigator.pop(dialogContext);
-            context.read<HomeScreenProvider>().cancelStreams();
+            final homeProvider = context.read<HomeScreenProvider>();
+            final navigator = Navigator.of(context, rootNavigator: true);
+
+            navigator.pop();
+            homeProvider.cancelStreams(resetData: true);
             await FirebaseAuth.instance.signOut();
-            if (context.mounted) {
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                NavigatorClass.loginScreenRouteName,
-                (route) => false,
-              );
-            }
+
+            navigator.pushNamedAndRemoveUntil(
+              NavigatorClass.loginScreenRouteName,
+              (route) => false,
+            );
           },
           child: const Text('Logout'),
         ),

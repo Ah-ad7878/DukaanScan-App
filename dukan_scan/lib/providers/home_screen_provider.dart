@@ -20,12 +20,19 @@ class HomeScreenProvider extends ChangeNotifier {
   double get salseAmount => _todaySaleAmount;
   List get lowStockItems => _lowStockItems;
 
+  StreamSubscription? _authSub;
   StreamSubscription? _shopSub;
   StreamSubscription? _productsSub;
   StreamSubscription? _billsSub;
 
   HomeScreenProvider() {
-    initLiveFireBaseData();
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user == null) {
+        cancelStreams(resetData: true);
+      } else {
+        initLiveFireBaseData();
+      }
+    });
   }
 
   void changeNavIndex(int index) {
@@ -34,7 +41,7 @@ class HomeScreenProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Logout par ya dobara login se pehle call karein
+  /// Logout par ya dobara login se pehle active streams band karein
   void cancelStreams({bool resetData = true}) {
     _shopSub?.cancel();
     _productsSub?.cancel();
@@ -77,31 +84,34 @@ class HomeScreenProvider extends ChangeNotifier {
     );
 
     // 2. Fetch products & low stock
-    _productsSub = shopRef.collection('products').snapshots().listen(
-      (snapshot) {
-        _totalProductsCount = snapshot.docs.length;
-        final List lowStock = [];
-        for (var doc in snapshot.docs) {
-          final data = doc.data();
-          final int stock = (data['stock'] ?? 0) is int
-              ? data['stock']
-              : int.tryParse(data['stock'].toString()) ?? 0;
+    _productsSub = shopRef
+        .collection('products')
+        .snapshots()
+        .listen(
+          (snapshot) {
+            _totalProductsCount = snapshot.docs.length;
+            final List lowStock = [];
+            for (var doc in snapshot.docs) {
+              final data = doc.data();
+              final int stock = (data['stock'] ?? 0) is int
+                  ? data['stock']
+                  : int.tryParse(data['stock'].toString()) ?? 0;
 
-          if (stock <= 5) {
-            lowStock.add({
-              'id': doc.id,
-              'name': data['name'] ?? 'Unnamed Item',
-              'count': stock,
-            });
-          }
-        }
-        _lowStockItems = lowStock;
-        notifyListeners();
-      },
-      onError: (e) {
-        debugPrint('Products stream error: $e');
-      },
-    );
+              if (stock <= 5) {
+                lowStock.add({
+                  'id': doc.id,
+                  'name': data['name'] ?? 'Unnamed Item',
+                  'count': stock,
+                });
+              }
+            }
+            _lowStockItems = lowStock;
+            notifyListeners();
+          },
+          onError: (e) {
+            debugPrint('Products stream error: $e');
+          },
+        );
 
     // 3. Fetch today's bills
     final now = DateTime.now();
@@ -142,6 +152,7 @@ class HomeScreenProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _authSub?.cancel();
     cancelStreams(resetData: false);
     super.dispose();
   }

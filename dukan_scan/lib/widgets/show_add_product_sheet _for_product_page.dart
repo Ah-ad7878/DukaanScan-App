@@ -1,10 +1,11 @@
 // ignore: file_names
+import 'package:dukan_scan/Api/food_api_class.dart';
 import 'package:dukan_scan/providers/product_page_provider.dart';
 import 'package:dukan_scan/responsive/screen_responsive.dart';
 import 'package:dukan_scan/screens/bar_code_scanner_screen.dart';
 import 'package:dukan_scan/widgets/show_product_sheet_widget.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class AddProductBottomSheet extends StatefulWidget {
@@ -67,6 +68,7 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
 
   Future<void> _saveProduct() async {
     final name = _nameController.text.trim();
+    final barcode = _barcodeController.text.trim();
     final price = double.tryParse(_priceController.text) ?? 0;
     final stock = int.tryParse(_stockController.text) ?? 0;
 
@@ -74,14 +76,23 @@ class _AddProductBottomSheetState extends State<AddProductBottomSheet> {
 
     final success = await context.read<ProductProvider>().addProduct(
       name: name,
-      barcode: _barcodeController.text.trim(),
+      barcode: barcode,
       price: price,
       stock: stock,
       category: _selectedCategory,
     );
 
-    if (success && mounted) {
-      Navigator.pop(context);
+    if (success) {
+      if (barcode.isNotEmpty) {
+        await FoodApiClass.saveToGlobalCache(
+          barcode: barcode,
+          name: name,
+          category: _selectedCategory,
+        );
+      }
+      if (mounted) {
+        Navigator.pop(context);
+      }
     }
   }
 

@@ -11,6 +11,7 @@ class ProductProvider extends ChangeNotifier {
   String _selectedFilter = 'Sab';
   bool _isLoading = false;
 
+  StreamSubscription? _authSub;
   StreamSubscription? _productsSub;
 
   List<dynamic> get allProducts => _allProducts;
@@ -47,10 +48,33 @@ class ProductProvider extends ChangeNotifier {
   }
 
   ProductProvider() {
-    initProductsStream();
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user == null) {
+        cancelStreams(resetData: true);
+      } else {
+        initProductsStream();
+      }
+    });
+  }
+
+  /// Logout par purane account ke products aur stream ko saaf karein
+  void cancelStreams({bool resetData = true}) {
+    _productsSub?.cancel();
+    _productsSub = null;
+
+    if (resetData) {
+      _allProducts = [];
+      _searchQuery = '';
+      _selectedFilter = 'Sab';
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   void initProductsStream() {
+    // Pehle purana stream band aur list reset karein
+    cancelStreams(resetData: true);
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
@@ -60,22 +84,27 @@ class ProductProvider extends ChangeNotifier {
         .collection('products')
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .listen((snapshot) {
-          _allProducts = snapshot.docs.map((doc) {
-            final data = doc.data();
-            return {
-              'id': doc.id,
-              'name': data['name'] ?? '',
-              'barcode': data['barcode'] ?? '',
-              'price': (data['price'] ?? 0).toDouble(),
-              'stock': (data['stock'] ?? 0) is int
-                  ? data['stock']
-                  : int.tryParse(data['stock'].toString()) ?? 0,
-              'category': data['category'] ?? 'Kiryana',
-            };
-          }).toList();
-          notifyListeners();
-        });
+        .listen(
+          (snapshot) {
+            _allProducts = snapshot.docs.map((doc) {
+              final data = doc.data();
+              return {
+                'id': doc.id,
+                'name': data['name'] ?? '',
+                'barcode': data['barcode'] ?? '',
+                'price': (data['price'] ?? 0).toDouble(),
+                'stock': (data['stock'] ?? 0) is int
+                    ? data['stock']
+                    : int.tryParse(data['stock'].toString()) ?? 0,
+                'category': data['category'] ?? 'Kiryana',
+              };
+            }).toList();
+            notifyListeners();
+          },
+          onError: (e) {
+            debugPrint('Products stream error: $e');
+          },
+        );
   }
 
   void updateSearch(String query) {
@@ -163,7 +192,8 @@ class ProductProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    _productsSub?.cancel();
+    _authSub?.cancel();
+    cancelStreams(resetData: false);
     super.dispose();
   }
 }
