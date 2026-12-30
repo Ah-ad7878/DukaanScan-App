@@ -2,18 +2,20 @@ import 'package:dukan_scan/Billing/dukaan_license_services.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> showDirectLicenseDialog(BuildContext context) async {
+  if (!context.mounted) return;
+
   final controller = TextEditingController();
   final service = DirectLicenseService();
+  bool loading = false;
+  String? message;
 
   try {
     await showDialog<void>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) {
-        bool loading = false;
-        String? message;
-
         return StatefulBuilder(
-          builder: (context, setState) {
+          builder: (innerContext, setState) {
             return AlertDialog(
               title: const Text('Unlock Direct APK'),
               content: Column(
@@ -39,22 +41,26 @@ Future<void> showDirectLicenseDialog(BuildContext context) async {
                 TextButton(
                   onPressed: loading
                       ? null
-                      : () => Navigator.pop(dialogContext),
+                      : () => Navigator.of(dialogContext).pop(),
                   child: const Text('Close'),
                 ),
                 ElevatedButton(
                   onPressed: loading
                       ? null
                       : () async {
+                          final code = controller.text.trim();
+                          if (code.isEmpty) {
+                            setState(() => message = 'Code enter karein.');
+                            return;
+                          }
+
                           setState(() {
                             loading = true;
                             message = null;
                           });
 
-                          final result = await service.redeemCode(
-                            controller.text,
-                          );
-                          if (!context.mounted || !dialogContext.mounted) {
+                          final result = await service.redeemCode(code);
+                          if (!innerContext.mounted || !dialogContext.mounted) {
                             return;
                           }
 
@@ -64,7 +70,7 @@ Future<void> showDirectLicenseDialog(BuildContext context) async {
                           });
 
                           if (result.ok) {
-                            Navigator.pop(dialogContext);
+                            Navigator.of(dialogContext).pop();
                           }
                         },
                   child: loading
