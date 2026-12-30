@@ -25,16 +25,23 @@ class ScannedProductModel {
 
   factory ScannedProductModel.fromJson(
     Map<String, dynamic> json,
-    String scannedBarcode,
-  ) {
+    String scannedBarcode, {
+    String category = 'Kiryana',
+  }) {
     final product = json['product'] as Map<String, dynamic>? ?? {};
 
     return ScannedProductModel(
       barcode: (json['code'] ?? scannedBarcode).toString().trim(),
-      name: (product['product_name'] ?? '').toString().trim(),
+      name:
+          (product['product_name'] ??
+                  product['product_name_en'] ??
+                  product['generic_name'] ??
+                  '')
+              .toString()
+              .trim(),
       brand: (product['brands'] ?? '').toString().trim(),
       quantity: (product['quantity'] ?? '').toString().trim(),
-      category: 'Kiryana',
+      category: category,
       imageUrl: product['image_front_url']?.toString(),
     );
   }

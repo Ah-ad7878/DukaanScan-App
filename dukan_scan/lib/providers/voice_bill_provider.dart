@@ -16,6 +16,7 @@ class VoiceBillProvider extends ChangeNotifier {
   String _spokenText = '';
   String? _errorMessage;
   VoiceBillResult? _lastResult;
+  List<String> _lastKnownProducts = const [];
 
   bool get isListening => _isListening;
   bool get isProcessing => _isProcessing;
@@ -35,16 +36,26 @@ class VoiceBillProvider extends ChangeNotifier {
         if (status == 'done' || status == 'notListening') {
           _isListening = false;
           notifyListeners();
+
+          if (_spokenText.trim().isNotEmpty &&
+              !_isProcessing &&
+              _lastResult == null) {
+            stopAndParse(knownProductNames: _lastKnownProducts);
+          }
         }
       },
     );
     return _isInitialized;
   }
 
-  Future<void> startListening({String localeId = 'en_PK'}) async {
+  Future<void> startListening({
+    String localeId = 'en_PK',
+    List<String> knownProductNames = const [],
+  }) async {
     _errorMessage = null;
     _lastResult = null;
     _spokenText = '';
+    _lastKnownProducts = knownProductNames;
 
     final ok = await _initSpeech();
     if (!ok) {
@@ -61,6 +72,8 @@ class VoiceBillProvider extends ChangeNotifier {
         listenMode: ListenMode.dictation,
         partialResults: true,
         localeId: localeId,
+        listenFor: const Duration(seconds: 40),
+        pauseFor: const Duration(seconds: 5),
       ),
       onResult: (result) {
         _spokenText = result.recognizedWords;
@@ -72,6 +85,8 @@ class VoiceBillProvider extends ChangeNotifier {
   Future<VoiceBillResult?> stopAndParse({
     List<String> knownProductNames = const [],
   }) async {
+    if (_isProcessing) return _lastResult;
+
     if (_isListening) {
       await _speech.stop();
       _isListening = false;
@@ -88,9 +103,13 @@ class VoiceBillProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final products = knownProductNames.isNotEmpty
+          ? knownProductNames
+          : _lastKnownProducts;
+
       _lastResult = await _service.parseSpokenText(
         _spokenText,
-        knownProductNames: knownProductNames,
+        knownProductNames: products,
       );
       return _lastResult;
     } catch (e) {
@@ -106,6 +125,7 @@ class VoiceBillProvider extends ChangeNotifier {
     _spokenText = '';
     _errorMessage = null;
     _lastResult = null;
+    _lastKnownProducts = const [];
     notifyListeners();
   }
 }
