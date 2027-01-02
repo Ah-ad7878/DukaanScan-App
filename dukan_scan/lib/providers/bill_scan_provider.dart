@@ -100,6 +100,75 @@ class BillingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  double _calculateSimilarity(String s1, String s2) {
+    if (s1 == s2) return 1.0;
+    if (s1.isEmpty || s2.isEmpty) return 0.0;
+
+    final len1 = s1.length;
+    final len2 = s2.length;
+    final dp = List.generate(len1 + 1, (_) => List.filled(len2 + 1, 0));
+
+    for (int i = 0; i <= len1; i++) dp[i][0] = i;
+    for (int j = 0; j <= len2; j++) dp[0][j] = j;
+
+    for (int i = 1; i <= len1; i++) {
+      for (int j = 1; j <= len2; j++) {
+        final cost = s1[i - 1] == s2[j - 1] ? 0 : 1;
+        dp[i][j] = [
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost,
+        ].reduce((a, b) => a < b ? a : b);
+      }
+    }
+
+    final maxLen = len1 > len2 ? len1 : len2;
+    return 1.0 - (dp[len1][len2] / maxLen);
+  }
+
+  Map<String, dynamic>? _findBestProductMatch(
+    String spokenName,
+    List allProducts,
+  ) {
+    Map<String, dynamic>? bestMatch;
+    double highestScore = 0.0;
+    final spokenWords = spokenName.split(RegExp(r'\s+'));
+
+    for (final p in allProducts) {
+      final pName = (p['name'] ?? '').toString().trim().toLowerCase();
+      if (pName.isEmpty) continue;
+
+      if (pName == spokenName) return p;
+
+      double score = _calculateSimilarity(spokenName, pName);
+
+      if (score < 0.85 &&
+          (pName.contains(spokenName) || spokenName.contains(pName))) {
+        score = 0.85;
+      }
+
+      // Word-by-word fuzzy check (spelling mistakes pakarne ke liye)
+      if (score < 0.65) {
+        final pWords = pName.split(RegExp(r'\s+'));
+        for (final sWord in spokenWords) {
+          if (sWord.length < 3) continue;
+          for (final pWord in pWords) {
+            if (pWord.length < 3) continue;
+            final wScore = _calculateSimilarity(sWord, pWord);
+            if (wScore > score) score = wScore;
+          }
+        }
+      }
+
+      if (score > highestScore && score >= 0.55) {
+        highestScore = score;
+        bestMatch = p;
+      }
+    }
+
+    return bestMatch;
+  }
+
   Map<String, List<String>> addItemsFromVoice(
     List<dynamic> voiceItems,
     List allProducts,
@@ -116,16 +185,7 @@ class BillingProvider extends ChangeNotifier {
 
       if (spokenName.isEmpty) continue;
 
-      Map<String, dynamic>? matchedProduct;
-      for (final p in allProducts) {
-        final pName = (p['name'] ?? '').toString().trim().toLowerCase();
-        if (pName == spokenName ||
-            pName.contains(spokenName) ||
-            spokenName.contains(pName)) {
-          matchedProduct = p;
-          break;
-        }
-      }
+      final matchedProduct = _findBestProductMatch(spokenName, allProducts);
 
       if (matchedProduct == null) {
         notFound.add(vItem.name.toString());

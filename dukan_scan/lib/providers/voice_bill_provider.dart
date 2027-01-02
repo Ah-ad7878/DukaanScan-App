@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dukan_scan/speechBillGenerate/voice_bill_result.dart';
 import 'package:dukan_scan/speechBillGenerate/voice_bill_services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ class VoiceBillProvider extends ChangeNotifier {
   String? _errorMessage;
   VoiceBillResult? _lastResult;
   List<String> _lastKnownProducts = const [];
+  Timer? _silenceTimer;
 
   bool get isListening => _isListening;
   bool get isProcessing => _isProcessing;
@@ -28,12 +30,14 @@ class VoiceBillProvider extends ChangeNotifier {
     if (_isInitialized) return true;
     _isInitialized = await _speech.initialize(
       onError: (error) {
+        _silenceTimer?.cancel();
         _errorMessage = 'Mic error: ${error.errorMsg}';
         _isListening = false;
         notifyListeners();
       },
       onStatus: (status) {
         if (status == 'done' || status == 'notListening') {
+          _silenceTimer?.cancel();
           _isListening = false;
           notifyListeners();
 
@@ -52,6 +56,7 @@ class VoiceBillProvider extends ChangeNotifier {
     String localeId = 'en_PK',
     List<String> knownProductNames = const [],
   }) async {
+    _silenceTimer?.cancel();
     _errorMessage = null;
     _lastResult = null;
     _spokenText = '';
@@ -72,12 +77,22 @@ class VoiceBillProvider extends ChangeNotifier {
         listenMode: ListenMode.dictation,
         partialResults: true,
         localeId: localeId,
-        listenFor: const Duration(seconds: 40),
-        pauseFor: const Duration(seconds: 5),
+        listenFor: const Duration(seconds: 60), // 1 minute tak lagatar bol sake
+        pauseFor: const Duration(seconds: 8),   // Android mic ko jaldi band hone se rokega
       ),
       onResult: (result) {
         _spokenText = result.recognizedWords;
         notifyListeners();
+
+        // Har naye lafz par purana timer cancel kar ke naya 3.5 sec ka timer lagao
+        _silenceTimer?.cancel();
+        _silenceTimer = Timer(const Duration(milliseconds: 3500), () {
+          if (_isListening &&
+              _spokenText.trim().isNotEmpty &&
+              !_isProcessing) {
+            stopAndParse(knownProductNames: _lastKnownProducts);
+          }
+        });
       },
     );
   }
@@ -85,6 +100,7 @@ class VoiceBillProvider extends ChangeNotifier {
   Future<VoiceBillResult?> stopAndParse({
     List<String> knownProductNames = const [],
   }) async {
+    _silenceTimer?.cancel();
     if (_isProcessing) return _lastResult;
 
     if (_isListening) {
@@ -122,10 +138,17 @@ class VoiceBillProvider extends ChangeNotifier {
   }
 
   void clear() {
+    _silenceTimer?.cancel();
     _spokenText = '';
     _errorMessage = null;
     _lastResult = null;
     _lastKnownProducts = const [];
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _silenceTimer?.cancel();
+    super.dispose();
   }
 }
