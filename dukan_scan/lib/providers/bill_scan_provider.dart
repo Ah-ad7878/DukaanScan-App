@@ -147,7 +147,6 @@ class BillingProvider extends ChangeNotifier {
         score = 0.85;
       }
 
-      // Word-by-word fuzzy check (spelling mistakes pakarne ke liye)
       if (score < 0.65) {
         final pWords = pName.split(RegExp(r'\s+'));
         for (final sWord in spokenWords) {

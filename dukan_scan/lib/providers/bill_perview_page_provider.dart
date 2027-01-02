@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dukan_scan/Classes/bill_item_model_class.dart';
+import 'package:dukan_scan/printer/printer_services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -67,7 +68,6 @@ class BillPreviewProvider extends ChangeNotifier {
     initBillPreview();
   }
 
-  /// Firestore se shop profile aur latest saved bill live fetch karne ke liye
   Future<void> initBillPreview() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
@@ -78,7 +78,6 @@ class BillPreviewProvider extends ChangeNotifier {
 
     final shopRef = FirebaseFirestore.instance.collection('shop').doc(user.uid);
 
-    // 1. Dukaan ka naam aur address Firestore se load karein
     try {
       final shopDoc = await shopRef.get();
       if (shopDoc.exists && shopDoc.data() != null) {
@@ -88,7 +87,6 @@ class BillPreviewProvider extends ChangeNotifier {
       }
     } catch (_) {}
 
-    // 2. Latest saved bill ki real-time stream lagayein
     _latestBillSub?.cancel();
     _latestBillSub = shopRef
         .collection('bills')
@@ -104,7 +102,6 @@ class BillPreviewProvider extends ChangeNotifier {
         });
   }
 
-  /// Kisi specific bill ID ko Firestore se load karne ke liye
   Future<void> loadBillById(String billId) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -168,11 +165,20 @@ class BillPreviewProvider extends ChangeNotifier {
 
   Future<bool> printOnThermalPrinter() async {
     if (_items.isEmpty) return false;
+
     _isPrinting = true;
     notifyListeners();
+
     try {
-      await Future.delayed(const Duration(milliseconds: 600));
+      await BillPrinterService.printBill(
+        shopName: _shopName.isNotEmpty ? _shopName : 'DukaanScan',
+        billNumber: _billNumber,
+        items: _items,
+        totalAmount: totalAmount,
+      );
       return true;
+    } catch (_) {
+      return false;
     } finally {
       _isPrinting = false;
       notifyListeners();
